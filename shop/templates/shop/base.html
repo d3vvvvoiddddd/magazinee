@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}devvvoid shop{% endblock %}</title>
+    <!-- Подключаем современный шрифт Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">
+</head>
+<body>
+
+<!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ -->
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+    <div class="message-alert {{ message.tags }}">
+        {{ message }}
+        <span class="close-btn" onclick="this.parentElement.remove()">&times;</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ШАПКА И НАВИГАЦИЯ -->
+<header>
+    <div class="navbar">
+        <div class="nav-logo">
+            <a href="{% url 'shop:product_list' %}">devvvoid shop</a>
+        </div>
+        <nav class="nav-links">
+            <a href="{% url 'shop:product_list' %}">Каталог</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'shop:user_orders' %}">Мои заказы</a>
+                <span class="user-greeting">Привет, <strong>{{ user.username }}</strong></span>
+                <a href="{% url 'shop:logout' %}" class="btn-auth logout-btn">Выйти</a>
+            {% else %}
+                <a href="{% url 'shop:login' %}" class="btn-auth">Войти</a>
+                <a href="{% url 'shop:register' %}" class="btn-auth btn-register">Регистрация</a>
+            {% endif %}
+            <a href="{% url 'shop:cart_detail' %}" class="nav-cart">
+                <span>Корзина</span>
+                <span class="cart-badge">{{ cart|length }}</span>
+            </a>
+        </nav>
+    </div>
+    {% block header_banner %}
+    <!-- Баннер по умолчанию -->
+    <div class="hero-banner">
+        <img src="{% static 'shop/images/teruyagami.jpg' %}" class="header-img">
+        <h1>devvvoid shop</h1>
+    </div>
+    {% endblock %}
+</header>
+
+<main class="container">
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer>
+    <p>&copy; 2026 devvvoid shop. Все права защищены. Курсовая работа.</p>
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

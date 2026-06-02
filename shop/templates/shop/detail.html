@@ -1,0 +1,80 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | devvvoid shop{% endblock %}
+
+{% block header_banner %}
+<!-- Оставляем пустой шапку на странице деталей, чтобы не отвлекать от товара -->
+<div class="header-spacer"></div>
+{% endblock %}
+
+{% block content %}
+<div class="product-detail-container">
+    
+    <!-- Карточка товара детально -->
+    <div class="product-page">
+        <div class="product-image">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" id="productImg">
+            {% else %}
+                <img src="{% static 'shop/images/magaz1.jpg' %}" alt="Placeholder" id="productImg">
+            {% endif %}
+        </div>
+
+        <div class="product-info">
+            <span class="detail-category">{{ product.category.name }}</span>
+            <h2>{{ product.name }}</h2>
+            <p class="detail-price">{{ product.price|floatformat:0 }} тг</p>
+            
+            <div class="detail-description">
+                <h3>Описание товара</h3>
+                <p>
+                    {% if product.description %}
+                        {{ product.description }}
+                    {% else %}
+                        Высококачественный и стильный товар из коллекции devvvoid shop. Идеально подойдет для создания современного образа. Обладает высочайшей износостойкостью и комфортом при ношении.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Добавление в корзину с количеством -->
+            <form action="{% url 'shop:cart_add' product.id %}" method="post" class="detail-cart-form">
+                {% csrf_token %}
+                <div class="qty-selector">
+                    <label for="quantity">Количество:</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="10">
+                </div>
+                <button type="submit" class="btn-detail-add">Добавить в корзину</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Похожие товары -->
+    {% if related_products %}
+    <div class="related-products-section">
+        <h2 class="section-title">Вам также может понравиться</h2>
+        <div class="products related-grid">
+            {% for item in related_products %}
+            <div class="card">
+                <a href="{% url 'shop:product_detail' item.id item.slug %}">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                    {% else %}
+                        <img src="{% static 'shop/images/magaz1.jpg' %}" alt="Placeholder">
+                    {% endif %}
+                    <div class="card-category">{{ item.category.name }}</div>
+                    <h3>{{ item.name }}</h3>
+                    <p class="card-price">{{ item.price|floatformat:0 }} тг</p>
+                </a>
+                <form action="{% url 'shop:cart_add' item.id %}" method="post" class="add-to-cart-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-card-add">В корзину</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

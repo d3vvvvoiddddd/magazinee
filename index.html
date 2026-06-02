@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>devvvoid shop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <img src="images/teruyagami.jpg" class="header-img">
+    <h1>devvvoid shop</h1>
+</header>
+
+<section class="products">
+
+    <div class="card">
+        <a href="product.html?name=Спортивный%20костюм&price=50000&img=magaz1.jpg">
+            <img src="images/magaz1.jpg">
+            <h3>Спортивный костюм</h3>
+            <p>50000 тг</p>
+        </a>
+        <button onclick="addToCart('Спортивный костюм', 50000)">Добавить</button>
+    </div>
+
+    <div class="card">
+        <a href="product.html?name=Штаны&price=12000&img=magaz6.jpg">
+            <img src="images/magaz6.jpg">
+            <h3>Штаны</h3>
+            <p>12000 тг</p>
+        </a>
+        <button onclick="addToCart('Штаны', 12000)">Добавить</button>
+    </div>
+
+    <div class="card">
+        <a href="product.html?name=Кроссовки&price=20000&img=magaz4.jpg">
+            <img src="images/magaz4.jpg">
+            <h3>Кроссовки</h3>
+            <p>20000 тг</p>
+        </a>
+        <button onclick="addToCart('Кроссовки', 20000)">Добавить</button>
+    </div>
+
+    <div class="card">
+        <a href="product.html?name=Аляска&price=70000&img=magaz5.jpg">
+            <img src="images/magaz5.jpg">
+            <h3>Аляска</h3>
+            <p>70000 тг</p>
+        </a>
+        <button onclick="addToCart('Аляска', 70000)">Добавить</button>
+    </div>
+
+</section>
+
+<!-- КОРЗИНА -->
+<div class="cart">
+    <h2>Корзина</h2>
+    <ul id="cart-items"></ul>
+    <h3>Итого: <span id="total">0</span> тг</h3>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+    cart.push({ name, price });
+    renderCart();
+}
+
+function renderCart() {
+    const cartList = document.getElementById("cart-items");
+    const totalEl = document.getElementById("total");
+
+    cartList.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        total += item.price;
+
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            ${item.name} - ${item.price} тг
+            <button onclick="removeItem(${index})">Удалить</button>
+        `;
+
+        cartList.appendChild(li);
+    });
+
+    totalEl.textContent = total;
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    renderCart();
+}
+</script>
+
+</body>
+</html>

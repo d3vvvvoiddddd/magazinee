@@ -1,0 +1,63 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Оформление заказа | devvvoid shop{% endblock %}
+
+{% block header_banner %}
+<div class="header-spacer"></div>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-container">
+    <h2>Оформление заказа</h2>
+    
+    <div class="checkout-layout">
+        <!-- ФОРМА ОФОРМЛЕНИЯ -->
+        <div class="checkout-form-container">
+            <h3>Контактная информация и адрес доставки</h3>
+            <form method="post" action="." class="checkout-form">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="field-errors">
+                            {% for error in field.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn-submit-order">Подтвердить заказ</button>
+            </form>
+        </div>
+
+        <!-- ДЕТАЛИ ЗАКАЗА (СПРАВА) -->
+        <div class="checkout-summary">
+            <h3>Ваш заказ</h3>
+            <ul class="checkout-item-list">
+                {% for item in cart %}
+                <li>
+                    <span class="checkout-item-name">{{ item.product.name }} &times; {{ item.quantity }}</span>
+                    <span class="checkout-item-price">{{ item.total_price|floatformat:0 }} тг</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="checkout-total-row">
+                <span>Итого к оплате:</span>
+                <span class="checkout-total-price">{{ cart.get_total_price|floatformat:0 }} тг</span>
+            </div>
+            
+            {% if not user.is_authenticated %}
+            <div class="checkout-anonymous-notice">
+                <p>Вы заказываете как <strong>гость</strong>. Вы можете <a href="{% url 'shop:register' %}">зарегистрироваться</a>, чтобы сохранять историю заказов в личном кабинете.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

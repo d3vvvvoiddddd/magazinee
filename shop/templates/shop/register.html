@@ -1,0 +1,50 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Регистрация | devvvoid shop{% endblock %}
+
+{% block header_banner %}
+<div class="header-spacer"></div>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Регистрация</h2>
+        <p class="auth-subtitle">Создайте аккаунт для отслеживания покупок</p>
+        
+        <form method="post" action="." class="auth-form">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="field-errors">
+                        {% for error in field.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn-auth-submit">Зарегистрироваться</button>
+        </form>
+        
+        <div class="auth-footer">
+            <span>Уже есть аккаунт?</span>
+            <a href="{% url 'shop:login' %}">Войти</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Каталог товаров | devvvoid shop{% endblock %}
+
+{% block content %}
+<div class="catalog-layout">
+    
+    <!-- ПАНЕЛЬ ПОИСКА И ФИЛЬТРОВ (БОКОВАЯ) -->
+    <aside class="catalog-sidebar">
+        <!-- Поиск -->
+        <div class="filter-block">
+            <h3>Поиск</h3>
+            <form method="get" action="{% url 'shop:product_list' %}" class="search-form">
+                {% if selected_category %}
+                    <input type="hidden" name="category" value="{{ selected_category.slug }}">
+                {% endif %}
+                {% if sort_by %}
+                    <input type="hidden" name="sort_by" value="{{ sort_by }}">
+                {% endif %}
+                <input type="text" name="q" value="{{ query }}" placeholder="Найти товар..." class="sidebar-input">
+                <button type="submit" class="btn-sidebar">Найти</button>
+            </form>
+        </div>
+
+        <!-- Категории -->
+        <div class="filter-block">
+            <h3>Категории</h3>
+            <ul class="category-list">
+                <li>
+                    <a href="?{% if query %}q={{ query }}&{% endif %}{% if min_price %}min_price={{ min_price }}&{% endif %}{% if max_price %}max_price={{ max_price }}&{% endif %}sort_by={{ sort_by }}" 
+                       class="{% if not selected_category %}active{% endif %}">
+                        Все категории
+                    </a>
+                </li>
+                {% for category in categories %}
+                <li>
+                    <a href="?category={{ category.slug }}{% if query %}&q={{ query }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}&sort_by={{ sort_by }}" 
+                       class="{% if selected_category.id == category.id %}active{% endif %}">
+                        {{ category.name }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Фильтр по цене -->
+        <div class="filter-block">
+            <h3>Цена (тг)</h3>
+            <form method="get" action="{% url 'shop:product_list' %}" class="price-filter-form">
+                {% if selected_category %}
+                    <input type="hidden" name="category" value="{{ selected_category.slug }}">
+                {% endif %}
+                {% if query %}
+                    <input type="hidden" name="q" value="{{ query }}">
+                {% endif %}
+                <input type="hidden" name="sort_by" value="{{ sort_by }}">
+                
+                <div class="price-inputs">
+                    <input type="number" name="min_price" value="{{ min_price }}" placeholder="От" class="price-input" min="0">
+                    <input type="number" name="max_price" value="{{ max_price }}" placeholder="До" class="price-input" min="0">
+                </div>
+                <button type="submit" class="btn-sidebar">Применить</button>
+            </form>
+        </div>
+
+        <!-- Сброс -->
+        <a href="{% url 'shop:product_list' %}" class="btn-reset">Сбросить все фильтры</a>
+    </aside>
+
+    <!-- ОСНОВНАЯ ЧАСТЬ С ТОВАРАМИ -->
+    <section class="catalog-main">
+        <div class="catalog-header">
+            <h2>
+                {% if selected_category %}
+                    {{ selected_category.name }}
+                {% else %}
+                    Все товары
+                {% endif %}
+                {% if query %}
+                    <span class="search-result-label">/ Результаты поиска по "{{ query }}"</span>
+                {% endif %}
+            </h2>
+
+            <!-- Сортировка -->
+            <div class="sort-block">
+                <form method="get" action="{% url 'shop:product_list' %}" id="sort-form">
+                    {% if selected_category %}
+                        <input type="hidden" name="category" value="{{ selected_category.slug }}">
+                    {% endif %}
+                    {% if query %}
+                        <input type="hidden" name="q" value="{{ query }}">
+                    {% endif %}
+                    {% if min_price %}
+                        <input type="hidden" name="min_price" value="{{ min_price }}">
+                    {% endif %}
+                    {% if max_price %}
+                        <input type="hidden" name="max_price" value="{{ max_price }}">
+                    {% endif %}
+
+                    <label for="sort_by">Сортировка:</label>
+                    <select name="sort_by" id="sort_by" onchange="document.getElementById('sort-form').submit();">
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Новинки</option>
+                        <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+                        <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+                        <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>По алфавиту (А-Я)</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <!-- Список товаров -->
+        <div class="products">
+            {% for product in products %}
+            <div class="card">
+                <a href="{% url 'shop:product_detail' product.id product.slug %}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <img src="{% static 'shop/images/magaz1.jpg' %}" alt="Placeholder">
+                    {% endif %}
+                    <div class="card-category">{{ product.category.name }}</div>
+                    <h3>{{ product.name }}</h3>
+                    <p class="card-price">{{ product.price|floatformat:0 }} тг</p>
+                </a>
+                <form action="{% url 'shop:cart_add' product.id %}" method="post" class="add-to-cart-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-card-add">В корзину</button>
+                </form>
+            </div>
+            {% empty %}
+            <div class="no-products">
+                <p>К сожалению, товары не найдены. Попробуйте изменить параметры поиска или фильтры.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}

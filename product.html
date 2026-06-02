@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Товар</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Товар</h1>
+</header>
+
+<div class="product-page">
+    <div class="product-image">
+        <img id="productImg">
+    </div>
+
+    <div class="product-info">
+        <h2 id="productName"></h2>
+        <p id="productPrice"></p>
+
+        <button onclick="addToCart()">Добавить в корзину</button>
+    </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+
+const name = params.get("name");
+const price = params.get("price");
+const img = params.get("img");
+
+document.getElementById("productName").textContent = name;
+document.getElementById("productPrice").textContent = price + " тг";
+document.getElementById("productImg").src = "images/" + img;
+
+function addToCart() {
+    alert(name + " добавлен в корзину!");
+}
+</script>
+
+</body>
+</html>
